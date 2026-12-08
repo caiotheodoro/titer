@@ -1,16 +1,40 @@
-# titer
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mark-dark.svg">
+    <img src="docs/assets/mark-light.svg" alt="" width="54" height="72" align="absmiddle">
+  </picture>
+  &nbsp;titer
+</h1>
 
-[![gates](https://github.com/caiotheodoro/titer/actions/workflows/ci.yml/badge.svg)](https://github.com/caiotheodoro/titer/actions/workflows/ci.yml)
+<p align="center"><strong>Six headline numbers about commercial people-search and answer APIs.<br>
+Five were artefacts of this instrument, not findings about any vendor.</strong></p>
 
-*The concentration you reach by titration: add reagent until you know.*
+<p align="center"><em>The concentration you reach by titration: add reagent until you know.</em></p>
 
-**Six headline numbers about commercial people-search and answer APIs. Five were
-artefacts of this instrument, not findings about any vendor. None was visible in
-the headline number; each surfaced when I read the rows the provider returned, or
-the binned data under a fitted number.** The write-up is
-[`paper/titer.tex`](paper/titer.tex).
+<p align="center">
+  <a href="https://github.com/caiotheodoro/titer/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/caiotheodoro/titer/ci.yml?branch=main&amp;label=gates&amp;style=flat-square&amp;labelColor=111111" alt="gates workflow status"></a>
+  <a href="https://doi.org/10.5281/zenodo.24481597"><img src="https://img.shields.io/badge/paper-10.5281%2Fzenodo.24481597-666660?style=flat-square&amp;labelColor=111111" alt="paper DOI on Zenodo"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-666660?style=flat-square&amp;labelColor=111111" alt="licence: MIT"></a>
+</p>
 
----
+<p align="center"><a href="#why-five-of-six-is-the-finding"><strong>The finding</strong></a> · <a href="#what-survives">What survives</a> · <a href="#what-does-not-survive">What does not</a> · <a href="#reproduce">Reproduce</a> · <a href="#the-limitations-up-front">Limitations</a> · <a href="#how-it-works">How it works</a> · <a href="#paper">Paper</a></p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
+    <img src="docs/assets/hero-light.svg" alt="Six drops in a row, each cut by a level line. Above the line all six look the same. Below it five are hollow and one is filled." width="880">
+  </picture>
+</p>
+
+**None of the five was visible in the headline number; each surfaced when I read
+the rows the provider returned, or the binned data under a fitted number.** The
+write-up is [`paper/titer.tex`](paper/titer.tex).
+
+titer is an instrument for measuring how often a commercial index confidently
+affirms something false about a person. Ground truth is an SEC filing or a
+publisher DOI, and no model in this repository assigns a label. One provider's
+answer endpoint is measured; no accuracy number is claimed for any people-search
+index.
 
 ## Why five-of-six is the finding
 
@@ -38,12 +62,19 @@ case 4 the affirmations kept looking *correct*: a dermatologic oncologist
 affirmed for "Educational Methods" had in fact co-authored medical education
 research. Correct answers, scored as errors.
 
----
-
 ## What survives
 
 **Expertise verification.** Exa `/answer`, negatives verified false against
 OpenAlex `/works` *before* the provider was asked.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/fig-false-affirmation-dark.svg">
+    <img src="docs/assets/fig-false-affirmation-light.svg" alt="Rate at which verified-false expertise claims were affirmed, by topic distance, with Wilson intervals. The adjacent-subfield interval sits clear of the different-domain interval. The figures are the ones in the table below." width="720">
+  </picture>
+</p>
+
+False-affirmation rate by topic distance, with Wilson intervals, read from `results/expertise_e1_v2.json` and `results/expertise_control.json`. The different-domain row is a separate run. The oracle carries an error of unknown size, so these are upper bounds. Regenerate: `python3 scripts/make_readme_figure.py`. The exact rows are in the table below.
 
 | Claim | n | Correct | False affirmation |
 |---|---|---|---|
@@ -172,7 +203,34 @@ carry it, and git history names it (D047). The full record, defects included, is
 Also void: our web floor, the raw E1 rates, and H1's median lag.
 See [`docs/RETRACTIONS.md`](docs/RETRACTIONS.md).
 
----
+## Reproduce
+
+```bash
+make validate                 # ten gates; a nonzero exit is the product
+uv run --extra dev pytest tests
+uv run python scripts/env_health.py --real
+```
+
+The paper's tables and figures regenerate from `results/` (`make paper`). Replaying a
+measurement needs the local replay cache and `--window 2026-09`; a fresh clone does
+not have it. Commands and footguns: [`docs/REPRODUCTION.md`](docs/REPRODUCTION.md).
+
+**286 tests green.** Total spend to produce all of the above: **$41.35**.
+
+## The limitations, up front
+
+- **One provider.** Every surviving number describes Exa. Nothing here supports a
+  claim about the category.
+- **Part of the 16.8% may be prompt interpretation or oracle error.** The confirmatory run removed contaminated negatives; it cannot remove *adjacent* ones or a second author profile. The control does not bound this: of its 21 affirmations only 6 are clearly error (D046). ([RED-TEAM A12](docs/RED-TEAM.md))
+- **Publication record is not expertise.** Engineers, practising clinicians and
+  lawyers leave no bibliographic trace and are invisible here, which is most of
+  who an expert platform actually hires.
+- **7.3% of the EDGAR population is usable** after four forced narrowings.
+  ([COVERAGE](docs/COVERAGE.md))
+- **The trained policy is a 130-parameter linear model on a simulator**, not
+  a language model and not a live-provider agent. The simulator's `high`
+  collision band still holds zero observations.
+- **The trivial floor failed.** It was never validly measured.
 
 ## How it works
 
@@ -198,39 +256,13 @@ and is not committed (it is a provider's output). Held locally, E1 reproduces
 byte for byte from it (pass `--window 2026-09`). From a clone, `results/*.json`
 regenerate every table and figure in the paper, and the gates and tests run.
 
-## The limitations, up front
-
-- **One provider.** Every surviving number describes Exa. Nothing here supports a
-  claim about the category.
-- **Part of the 16.8% may be prompt interpretation or oracle error.** The confirmatory run removed contaminated negatives; it cannot remove *adjacent* ones or a second author profile. The control does not bound this: of its 21 affirmations only 6 are clearly error (D046). ([RED-TEAM A12](docs/RED-TEAM.md))
-- **Publication record is not expertise.** Engineers, practising clinicians and
-  lawyers leave no bibliographic trace and are invisible here, which is most of
-  who an expert platform actually hires.
-- **7.3% of the EDGAR population is usable** after four forced narrowings.
-  ([COVERAGE](docs/COVERAGE.md))
-- **The trained policy is a 130-parameter linear model on a simulator**, not
-  a language model and not a live-provider agent. The simulator's `high`
-  collision band still holds zero observations.
-- **The trivial floor failed.** It was never validly measured.
-
-## Reproduce
-
-```bash
-make validate                 # ten gates; a nonzero exit is the product
-uv run --extra dev pytest tests
-uv run python scripts/env_health.py --real
-```
-
-The paper's tables and figures regenerate from `results/` (`make paper`). Replaying a
-measurement needs the local replay cache and `--window 2026-09`; a fresh clone does
-not have it. Commands and footguns: [`docs/REPRODUCTION.md`](docs/REPRODUCTION.md).
-
-**286 tests green.** Total spend to produce all of the above: **$41.35**.
-
 ## Layout
 
 **Everything in one place:**
 [the collection](https://huggingface.co/collections/caiotheodoro/titer-six-vendor-numbers-five-were-my-harness-6a9a4689d8a468b26e466075).
+
+<details>
+<summary>The tree, file by file</summary>
 
 | Path | What |
 |---|---|
@@ -243,6 +275,8 @@ not have it. Commands and footguns: [`docs/REPRODUCTION.md`](docs/REPRODUCTION.m
 | [`docs/BENCHMARK.md`](docs/BENCHMARK.md) · [`RUBRIC`](docs/RUBRIC.md) · [`COVERAGE`](docs/COVERAGE.md) | Results, the independent read (74/90 against a 78/90 self-score), and what this cannot see. |
 | [`docs/MARKET.md`](docs/MARKET.md) | Where an attestation layer would sell, with the case against it. |
 
+</details>
+
 ## Rectification
 
 If you appear in a corpus and want out, write to the address in
@@ -254,6 +288,8 @@ required, recorded as a count and never as an identity.
 [`paper/titer.tex`](paper/titer.tex) (`make paper`, needs tectonic): *Affirming Unattested Expertise at Ceiling Confidence: Auditing a Search-Augmented Answer Endpoint and Five Harness Failure Modes* (`paper-v2.0`, D052). Every number is generated from `results/` (including the zero-spend post-hoc statistics in `results/posthoc_stats.json`, D050) by `scripts/export_paper_tables.py` and checked by `tests/test_paper.py`.
 
 The current version, `paper-v2.0`, is on [Zenodo](https://doi.org/10.5281/zenodo.24481597) (concept DOI 10.5281/zenodo.24454862; D054). The first preprint version (`paper-v1.0`) was deposited earlier (D048).
+
+To cite it, use [`CITATION.cff`](CITATION.cff).
 
 ## Data and licence
 

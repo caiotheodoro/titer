@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 320" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<title>Verified-false expertise claims affirmed: adjacent subfield 0.1680 [0.1268, 0.2193]; adjacent field 0.1320 [0.0956, 0.1796]; different domain 0.0840 [0.0556, 0.1250]</title>
+<text x="8" y="34" fill="#111111" font-size="23" text-anchor="start">Verified-false expertise claims affirmed</text>
+<text x="8" y="66" fill="#666660" font-size="23" text-anchor="start">250 claims per row, 95% Wilson intervals</text>
+<path fill="#111111" d="M219 96h2v172h-2z"/>
+<text x="220" y="302" fill="#666660" font-size="23" text-anchor="middle">zero</text>
+<text x="8" y="136" fill="#111111" font-size="23" text-anchor="start">adjacent subfield</text>
+<path fill="#666660" d="M416.4 125H559.6v6H416.4z"/>
+<circle cx="480.2" cy="128" r="8" fill="#111111"/>
+<text x="872" y="136" fill="#111111" font-size="23" text-anchor="end">0.1680 [0.1268, 0.2193]</text>
+<text x="8" y="192" fill="#111111" font-size="23" text-anchor="start">adjacent field</text>
+<path fill="#666660" d="M368.1 181H498.1v6H368.1z"/>
+<circle cx="424.4" cy="184" r="8" fill="#111111"/>
+<text x="872" y="192" fill="#111111" font-size="23" text-anchor="end">0.1320 [0.0956, 0.1796]</text>
+<text x="8" y="248" fill="#111111" font-size="23" text-anchor="start">different domain</text>
+<path fill="#666660" d="M306.1 237H413.6v6H306.1z"/>
+<circle cx="350.1" cy="240" r="8" fill="#111111"/>
+<text x="872" y="248" fill="#111111" font-size="23" text-anchor="end">0.0840 [0.0556, 0.1250]</text>
+</svg>
