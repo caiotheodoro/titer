@@ -26,15 +26,20 @@ ROWS = [
     ("expertise_control.json", "FALSE_far_domain", "different domain"),
 ]
 THEMES = {
-    "light": {"ink": "#111111", "muted": "#666660"},
-    "dark": {"ink": "#fffff5", "muted": "#9a9a90"},
+    "light": {"loud": "#111111", "muted": "#666660", "hair": "#d9d8cb", "line": 2},
+    "dark": {"loud": "#fffff5", "muted": "#9a9a90", "hair": "#2f3742", "line": 1.8},
 }
+#: The different-domain row is the control, a separate run, so it is drawn in the muted tone.
+REFERENCE = {"FALSE_far_domain"}
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
-W, H = 880, 320
+W, H = 880, 258
 SIZE = 23                    # 10 px when the README shows the figure 390 px wide
-PLOT_L, PLOT_R = 220, 580    # the rate axis, from zero to just past the widest interval
-ROW_Y = [128, 184, 240]
-STORED = re.compile(r"^(\d\.\d{4}) \[(\d\.\d{4}), (\d\.\d{4})\] n=(\d+)$")
+LABEL_X = 8                  # row labels and the note share this left edge
+PLOT_L, PLOT_R = 212, 560    # the rate axis, from zero to just past the widest interval
+RATE_R, INTERVAL_R = 668, 872  # two number columns, each right-aligned
+ROW_Y = [78, 130, 182]
+NOTE_Y = 242
+STORED = re.compile(r"^(\d\.\d{4}) (\[\d\.\d{4}, \d\.\d{4}\]) n=(\d+)$")
 
 
 def load() -> list[dict]:
@@ -42,11 +47,12 @@ def load() -> list[dict]:
     for name, key, label in ROWS:
         stratum = json.loads((RESULTS / name).read_text())["by_stratum"][key]
         m = STORED.match(stratum["false_merge"])
-        if not m or int(m.group(4)) != stratum["n"]:
+        if not m or int(m.group(3)) != stratum["n"]:
             raise SystemExit(f"{name}: unexpected false_merge string for {key}")
-        rate, lo, hi = (float(g) for g in m.group(1, 2, 3))
-        rows.append({"label": label, "n": stratum["n"], "rate": rate, "lo": lo, "hi": hi,
-                     "shown": stratum["false_merge"].rsplit(" n=", 1)[0]})
+        lo, hi = (float(v) for v in m.group(2)[1:-1].split(", "))
+        rows.append({"label": label, "n": stratum["n"], "reference": key in REFERENCE,
+                     "rate": float(m.group(1)), "lo": lo, "hi": hi,
+                     "rate_shown": m.group(1), "interval_shown": m.group(2)})
     return rows
 
 
@@ -64,26 +70,31 @@ def render(rows: list[dict], theme: str) -> str:
         return (f'<text x="{px}" y="{py}" fill="{fill}" font-size="{SIZE}" '
                 f'text-anchor="{anchor}">{s}</text>')
 
+    def rule(d, stroke):
+        return f'<path fill="none" stroke="{stroke}" stroke-width="{c["line"]}" d="{d}"/>'
+
     title = "Verified-false expertise claims affirmed"
-    sub = f"{sizes[0]} claims per row, 95% Wilson intervals"
+    note = f"share of {sizes[0]} verified-false claims affirmed; line is the 95% Wilson interval"
     out = [
         (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" '
          f'font-family="{FONT}">'),
-        f"<title>{title}: " + "; ".join(f"{r['label']} {r['shown']}" for r in rows) + "</title>",
-        text(8, 34, title, c["ink"]),
-        text(8, 66, sub, c["muted"]),
-        f'<path fill="{c["ink"]}" d="M{PLOT_L - 1} 96h2v172h-2z"/>',
-        text(PLOT_L, 302, "zero", c["muted"], "middle"),
+        f"<title>{title}: " + "; ".join(
+            f"{r['label']} {r['rate_shown']} {r['interval_shown']}" for r in rows) + "</title>",
+        text(PLOT_L, 30, "zero", c["muted"], "middle"),
+        rule("".join(f"M{PLOT_L} {y}H{PLOT_R}" for y in ROW_Y)
+             + f"M{PLOT_L} {ROW_Y[0] - 34}V{ROW_Y[-1] + 22}", c["hair"]),
     ]
     for r, y in zip(rows, ROW_Y):
         a, b = x(r["lo"]), x(r["hi"])
+        tone = c["muted"] if r["reference"] else c["loud"]
         out += [
-            text(8, y + 8, r["label"], c["ink"]),
-            f'<path fill="{c["muted"]}" d="M{a:.1f} {y - 3}H{b:.1f}v6H{a:.1f}z"/>',
-            f'<circle cx="{x(r["rate"]):.1f}" cy="{y}" r="8" fill="{c["ink"]}"/>',
-            text(W - 8, y + 8, r["shown"], c["ink"], "end"),
+            text(LABEL_X, y + 8, r["label"], tone),
+            rule(f"M{a:.1f} {y}H{b:.1f}M{a:.1f} {y - 7}v14M{b:.1f} {y - 7}v14", tone),
+            f'<circle cx="{x(r["rate"]):.1f}" cy="{y}" r="7" fill="{tone}"/>',
+            text(RATE_R, y + 8, r["rate_shown"], tone, "end"),
+            text(INTERVAL_R, y + 8, r["interval_shown"], c["muted"], "end"),
         ]
-    out.append("</svg>")
+    out += [text(LABEL_X, NOTE_Y, note, c["muted"]), "</svg>"]
     return "\n".join(out) + "\n"
 
 

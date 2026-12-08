@@ -22,7 +22,7 @@ Five were artefacts of this instrument, not findings about any vendor.</strong><
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
-    <img src="docs/assets/hero-light.svg" alt="Six drops in a row, each cut by a level line. Above the line all six look the same. Below it five are hollow and one is filled." width="880">
+    <img src="docs/assets/hero-light.svg" alt="Six drops on one level line. Above the line, labelled headline number, all six look the same. Below it, labelled rows returned, five bowls are empty and one is filled: five artefacts, one survived." width="880">
   </picture>
 </p>
 

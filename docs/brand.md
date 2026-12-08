@@ -6,11 +6,13 @@ The last drop of a titration, cut by the level line. Above the line is the headl
 
 | Role | Light ground `#ffffff` | Dark ground `#0d1117` |
 |---|---|---|
-| Ink | `#111111` | `#fffff5` |
-| Muted | `#666660` | `#9a9a90` |
+| Ink, the loud tone: lines, labels, the mark's tip | `#111111` | `#fffff5` |
+| Mass: the six tips | `#d9d8cb` | `#2f3742` |
+| Mid: empty bowls | `#b9b8ab` | `#4d5662` |
+| Muted: secondary labels | `#666660` | `#9a9a90` |
 | Endpoint magenta (the bowl only) | `#c8107e` (5.48:1) | `#f25cae` (6.23:1) |
 
-Flat fills only. Magenta is the phenolphthalein endpoint. It appears below the cut and nowhere else; the figure is ink and muted.
+Flat fills only, no background. Magenta is the phenolphthalein endpoint. It appears below the cut and nowhere else; the figure is loud, muted and hairlines in the mass tone.
 
 ## Mark
 
@@ -24,13 +26,15 @@ It carries no letters. In one colour, fill both parts with ink.
 
 ## Hero
 
-`docs/assets/hero-light.svg`, `hero-dark.svg`. A 900 x 256 box holding six copies of the drop, each 100 wide, centres 144 apart, all cut on the same level. The six tips are ink and identical. Below the cut, the first five bowls are a 4-wide muted outline, inset so the outer edge matches a filled bowl. The sixth bowl is the mark's magenta one.
+`docs/assets/hero-light.svg`, `hero-dark.svg`. An 880 x 240 box. Six copies of the drop, each 84 wide, centres 104 apart, stand on one loud level rule that runs through every cut. Above the rule the six tips are the mass tone and identical. Below it the first five bowls are empty, drawn as the bowl's arc alone in mid, and the sixth is the mark's magenta bowl.
+
+Four outlined labels, one size: `headline number` and `rows returned` sit on the rule at the left edge, `five artefacts` and `one survived` share a baseline under the bowls. Only `one survived` is loud. Two stroke weights, 2 and 4 (1.8 and 3.6 in the dark file).
 
 The count is the README's first table: six headline numbers, five artefacts, and number six survived. Mark and hero have no build step. They are static files; edit the paths to change them.
 
 ## Figure
 
-`docs/assets/fig-false-affirmation-*.svg` is drawn from `results/expertise_e1_v2.json` and `results/expertise_control.json`:
+`docs/assets/fig-false-affirmation-*.svg` is drawn from `results/expertise_e1_v2.json` and `results/expertise_control.json`. The two adjacent rows are loud; the different-domain row is the control, a separate run, so it is muted.
 
     python3 scripts/make_readme_figure.py            # write both themes
     python3 scripts/make_readme_figure.py --check    # fail if they are stale
